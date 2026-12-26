@@ -29,9 +29,37 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.bayybays.fisignallab
         PRODUCT_NAME: FiSignalLab
-        MARKETING_VERSION: "3.0"
-        CURRENT_PROJECT_VERSION: "3"
+        MARKETING_VERSION: "4.0"
+        CURRENT_PROJECT_VERSION: "4"
         SWIFTUI_PREVIEWS: YES
         ASSETCATALOG_COMPILER_APPICON_NAME: ""
         CODE_SIGNING_ALLOWED: NO
         CODE_SIGNING_REQUIRED: NO
+
+  FiSignalLabTests:
+    type: bundle.unit-test
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: FiSignalLabTests
+    dependencies:
+      - target: FiSignalLab
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.bayybays.fisignallab.tests
+        GENERATE_INFOPLIST_FILE: YES
+        CODE_SIGNING_ALLOWED: NO
+        CODE_SIGNING_REQUIRED: NO
+schemes:
+  FiSignalLab:
+    build:
+      targets:
+        FiSignalLab: all
+        FiSignalLabTests: [test]
+    test:
+      targets:
+        - FiSignalLabTests
+    run:
+      config: Debug
+    archive:
+      config: Release

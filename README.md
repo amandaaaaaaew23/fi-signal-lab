@@ -1,4 +1,4 @@
-# FiSignalLab v3
+# FiSignalLab v4 — Google Fi Indonesia Roaming Investigation Engine
 
 Alat bantu iOS (SwiftUI, iOS 17+) untuk menghadapi line Google Fi yang tampil
 **SOS / No Service di Indonesia** karena belum aktivasi+pakai di Amerika
@@ -247,7 +247,7 @@ yang paling berguna untuk support.
    **Run workflow** (workflow juga jalan otomatis tiap push ke
    `main`/`master`).
 3. Workflow di `macos-15`: install XcodeGen (`brew install xcodegen`),
-   generate `FiSignalLab.xcodeproj` dari `project.yml` (versi app 3.0,
+   generate `FiSignalLab.xcodeproj` dari `project.yml` (versi app 4.0,
    build 3, bundle ID `com.bayybays.fisignallab`, iOS 17.0), build unsigned
    arm64 (`CODE_SIGNING_ALLOWED=NO`), kemas `Payload/FiSignalLab.app`
    menjadi **`FiSignalLab-unsigned.ipa`**.
@@ -279,3 +279,113 @@ Satu target, tanpa dependensi eksternal.
   tidak bisa compile iOS. IPA baru terbukti ada setelah workflow GitHub
   Actions jalan dan artifact-nya terunduh; perilaku di perangkat (timer,
   share sheet, install profil) baru terbukti setelah diuji di iPhone.
+
+
+## Investigation Engine v4 (Mandat Upgrade Total, 27 Des 2026)
+
+Konteks perangkat yang dinyatakan pengguna: iPhone 14 Pro Max, iOS 27.3,
+eSIM Google Fi Active, Wi-Fi Calling berhasil, cellular SOS/No Service,
+belum first-use di AS. Target PLMN: Telkomsel 510-10, XL 510-11,
+Indosat 510-01.
+
+**Koreksi bukti yang dikunci di engine:** Wi-Fi Calling berhasil hanya bukti
+autentikasi IMS via Wi-Fi berfungsi. Engine tidak menyimpulkan provisioning
+roaming/IMSI normal dari VoWiFi; hipotesis provisioning roaming, IMSI
+roaming, roaming authorization, dan provisioning inconsistency tidak
+dieliminasi/dilemahkan oleh VoWiFi. Tiap perubahan skor menunjuk bukti
+spesifik (entri eksperimen + timestamp WIB / input kasus); hipotesis tanpa
+bukti berstatus "Belum teruji".
+
+### Audit repo v3 sebelum upgrade
+
+20 file Swift v3 diaudit: dashboard diagnosis (NWPathMonitor/CoreTelephony),
+checklist, logger tes operator + timer persisten, preset/editor APN
+`.mobileconfig`, laporan support EN/ID, tab Eksperimen CarrierSelector,
+tab Bedah (Field Test, reject cause, matriks 6 tahap, logger gabungan),
+log sesi, share sheet. **Semua dipertahankan**; v4 menambah layer engine di
+atasnya (tab "Fi Engine") dan tidak menghapus fungsi v3. Yang diganti hanya
+versi app (3.0 → 4.0) dan workflow (ditambah job unit test paralel).
+
+### Modul v4
+
+- **Live Cellular Dashboard** — snapshot API publik + automated baseline
+  collection sekali ketuk, riwayat baseline + diff perubahan konfigurasi.
+- **eSIM Status** — input kasus (plan persis, cakupan roaming, aktivasi,
+  VoWiFi, cellular teramati, bundle, APN) + panel eksplisit data tersedia
+  vs tidak tersedia di iOS publik (IMSI/Ki/EF_FPLMN/NAS reject cause
+  programatik/HSS tidak tersedia dan tidak diklaim).
+- **Network Registration Monitor** — timeline observasi
+  Searching/No Service/SOS/Registered bertimestamp WIB + structured log.
+- **PLMN Explorer** — asisten tes manual 510-10/510-11/510-01: timer
+  persisten (crash recovery), hasil, label Forbidden, reject cause/band/
+  RSRP/TAC/Cell ID/EARFCN/RSRQ/SINR manual dari Field Test, peringatan anti
+  pengulangan konfigurasi identik, status bukti LTE per operator.
+- **LTE/5G Comparison** — percobaan terpisah per RAT dibandingkan per PLMN.
+- **Roaming Diagnosis** — decision engine evidence-driven: 13 hipotesis
+  (roaming authorization bar vs provisioning inconsistency dipisah dengan
+  bukti pembeda eksplisit, FPLMN, steering IR.73, partner, entitlement,
+  RAT, IMSI roaming, IMS credential, plan, band, APN, bundle), skor +
+  alasan + referensi bukti, eliminasi, diagnosis hanya bila bukti cukup,
+  rekomendasi eksperimen berikutnya adaptif mengikuti hasil aktual.
+- **Experiment History** — riwayat persisten, pilih 2 entri untuk
+  comparison engine, export JSON/CSV/TXT via share sheet.
+- **Support Ticket Generator** — laporan Inggris lengkap (plan, aktivasi,
+  eSIM, VoWiFi apa adanya, hasil PLMN + LTE/5G + timestamp, iOS/bundle,
+  dugaan inconsistency) + 6 pertanyaan teknis HSS/UDM persis mandat.
+- **Technical Evidence Report** — laporan bukti + export.
+- **Knowledge engine terstruktur** — TS 23.122, TS 24.301 EMM causes,
+  TS 29.272 Diameter AIR/AIA/ULR/ULA + error 5004/5001/5420/5421,
+  GSMA IR.73, LTE attach procedure.
+
+Arsitektur: modular Swift, native API dulu, async/await baseline collection,
+structured logging persisten, state tersimpan tiap perubahan (crash
+recovery), offline diagnostics, export JSON/CSV/TXT. Tidak ada mock data di
+diagnostik live; tidak ada perubahan eSIM/konfigurasi sensitif dari app.
+
+### Tests + workflow
+
+Target `FiSignalLabTests` (XCTest) menguji: VoWiFi hanya mengeliminasi
+kegagalan kredensial IMS, SOS mengeliminasi APN, hipotesis tanpa bukti
+tetap belum teruji, penolakan 3 partner LTE, registrasi berhasil
+mengeliminasi bar, LTE vs 5G, label Forbidden → FPLMN, parsing reject
+cause, rekomendasi adaptif, anti-duplikat + comparison, export
+JSON/CSV/TXT, generator support 6 pertanyaan, diff baseline. Cakupan apa
+adanya: logika engine/store/export/generator teruji unit; UI SwiftUI dan
+perilaku device tidak teruji unit.
+
+Workflow Actions dua job paralel di macos-15: `test` (xcodebuild test di
+simulator iPhone yang tersedia, dipilih dinamis via simctl; log diunggah
+sebagai artifact `FiSignalLab-test-log`) dan `build` (IPA unsigned arm64,
+artifact `FiSignalLab-unsigned-ipa`, SHA-256 + ukuran + commit di step
+summary). Job build tidak bergantung job test, jadi artifact IPA tetap
+terunggah dan status test tetap terlihat terpisah di run.
+
+### Acceptance criteria — status jujur
+
+- Fitur terimplementasi memiliki pengujian: logika inti ya (lihat daftar
+  test di atas); UI/device belum — menunggu build + install.
+- Tidak ada mock data diagnostik live: ya, by construction (API publik /
+  catatan pengguna, kosong ditampilkan kosong).
+- Tidak ada klaim registrasi/IMSI/HSS/NAS/FPLMN tanpa bukti: ya, panel
+  batas + aturan engine.
+- Data eksperimen tidak hilang: persisten UserDefaults tiap perubahan;
+  terbukti lokal dari kode, belum terbukti di device.
+- Crash alur utama: UNVERIFIED sampai compile + run di simulator/device.
+- Perubahan eSIM tanpa persetujuan: app tidak mengubah eSIM sama sekali.
+- Evidence trail hipotesis: ya, tiap penyesuaian skor berreferensi bukti.
+- Audit/reproduksi: export JSON/CSV/TXT + structured log.
+
+### Urutan tes sesudah IPA terinstall
+
+1. Tab Fi Engine > eSIM Status: isi plan persis + cakupan roaming, VoWiFi,
+   bundle version. (Plan belum pasti = rekomendasi pertama engine.)
+2. Live Dashboard: kumpulkan baseline.
+3. PLMN Explorer: manual LTE 510-10 → 510-11 → 510-01, timer + hasil +
+   label Forbidden + Field Test bila tampil.
+4. Ulangi sebagai percobaan 5G terpisah per PLMN; cek LTE/5G Comparison.
+5. Roaming Diagnosis: baca hipotesis + eksperimen berikutnya; ikuti
+   rekomendasi adaptifnya, jangan ulangi konfigurasi identik.
+6. Bila semua ditolak: Support Ticket Generator → kirim ke Fi support,
+   minta jawaban pembeda roaming authorization vs provisioning
+   inconsistency + refresh/re-provision; catat jawaban, retest sesudah
+   perubahan yang dikonfirmasi support.
