@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>PayloadContent</key>
+	<array>
+		<dict>
+			<key>APNs</key>
+			<array>
+				<dict>
+					<key>AuthenticationType</key>
+					<string>CHAP</string>
+					<key>Name</key>
+					<string>h2g2-t</string>
+				</dict>
+			</array>
+			<key>AttachAPN</key>
+			<dict>
+				<key>AuthenticationType</key>
+				<string>CHAP</string>
+				<key>Name</key>
+				<string>h2g2-t</string>
+			</dict>
+			<key>PayloadDescription</key>
+			<string>APN: h2g2-t (APN Personal Hotspot resmi Google Fi, dipakai sebagai APN data = eksperimen)</string>
+			<key>PayloadDisplayName</key>
+			<string>Google Fi hotspot — h2g2-t (eksperimen sebagai APN data)</string>
+			<key>PayloadIdentifier</key>
+			<string>com.bayybays.fisignallab.apn.h2g2t.cellular</string>
+			<key>PayloadType</key>
+			<string>com.apple.cellular</string>
+			<key>PayloadUUID</key>
+			<string>3C45BF87-1524-4FEC-8D81-64F0A811594D</string>
+			<key>PayloadVersion</key>
+			<integer>1</integer>
+		</dict>
+	</array>
+	<key>PayloadDescription</key>
+	<string>Profil APN dibuat oleh FiSignalLab. Hanya mengatur data; tidak memperbaiki No Service/SOS dan tidak membuka registrasi roaming.</string>
+	<key>PayloadDisplayName</key>
+	<string>FiSignalLab — Google Fi hotspot — h2g2-t (eksperimen sebagai APN data)</string>
+	<key>PayloadIdentifier</key>
+	<string>com.bayybays.fisignallab.apn.h2g2t</string>
+	<key>PayloadOrganization</key>
+	<string>FiSignalLab</string>
+	<key>PayloadRemovalDisallowed</key>
+	<false/>
+	<key>PayloadType</key>
+	<string>Configuration</string>
+	<key>PayloadUUID</key>
+	<string>32D0A013-2A0A-4865-8128-90FDF3C2E9EF</string>
+	<key>PayloadVersion</key>
+	<integer>1</integer>
+</dict>
+</plist>

@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>PayloadContent</key>
+	<array>
+		<dict>
+			<key>APNs</key>
+			<array>
+				<dict>
+					<key>AuthenticationType</key>
+					<string>CHAP</string>
+					<key>Name</key>
+					<string>h2g2</string>
+				</dict>
+			</array>
+			<key>AttachAPN</key>
+			<dict>
+				<key>AuthenticationType</key>
+				<string>CHAP</string>
+				<key>Name</key>
+				<string>h2g2</string>
+			</dict>
+			<key>PayloadDescription</key>
+			<string>APN data Google Fi: h2g2</string>
+			<key>PayloadDisplayName</key>
+			<string>Google Fi APN (h2g2)</string>
+			<key>PayloadIdentifier</key>
+			<string>com.bayybays.fisignallab.apn.h2g2.cellular</string>
+			<key>PayloadType</key>
+			<string>com.apple.cellular</string>
+			<key>PayloadUUID</key>
+			<string>4B8E35E3-50ED-484E-BFEC-95D0D732DCBF</string>
+			<key>PayloadVersion</key>
+			<integer>1</integer>
+		</dict>
+	</array>
+	<key>PayloadDescription</key>
+	<string>Profil APN Google Fi (h2g2) dibuat oleh FiSignalLab. Hanya mengatur data; tidak memperbaiki No Service/SOS.</string>
+	<key>PayloadDisplayName</key>
+	<string>FiSignalLab — Google Fi APN h2g2</string>
+	<key>PayloadIdentifier</key>
+	<string>com.bayybays.fisignallab.apn.h2g2</string>
+	<key>PayloadOrganization</key>
+	<string>FiSignalLab</string>
+	<key>PayloadRemovalDisallowed</key>
+	<false/>
+	<key>PayloadType</key>
+	<string>Configuration</string>
+	<key>PayloadUUID</key>
+	<string>76925E00-60B3-4C79-AE0E-61E87DCAE807</string>
+	<key>PayloadVersion</key>
+	<integer>1</integer>
+</dict>
+</plist>
