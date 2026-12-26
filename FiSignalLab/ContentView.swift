@@ -3,6 +3,8 @@ import SwiftUI
 struct ContentView: View {
     var body: some View {
         TabView {
+            EngineHomeView()
+                .tabItem { Label("Fi Engine", systemImage: "cpu") }
             DashboardView()
                 .tabItem { Label("Diagnosis", systemImage: "antenna.radiowaves.left.and.right") }
             NetworkTestView()
@@ -27,4 +29,5 @@ struct ContentView: View {
         .environmentObject(NetworkTestStore())
         .environmentObject(BundleExperimentStore())
         .environmentObject(CombinedExperimentStore())
+        .environmentObject(InvestigationStore())
 }

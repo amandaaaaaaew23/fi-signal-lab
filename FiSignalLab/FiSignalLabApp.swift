@@ -6,6 +6,7 @@ struct FiSignalLabApp: App {
     @StateObject private var networkTestStore = NetworkTestStore()
     @StateObject private var bundleExperimentStore = BundleExperimentStore()
     @StateObject private var combinedExperimentStore = CombinedExperimentStore()
+    @StateObject private var investigationStore = InvestigationStore()
 
     var body: some Scene {
         WindowGroup {
@@ -14,6 +15,7 @@ struct FiSignalLabApp: App {
                 .environmentObject(networkTestStore)
                 .environmentObject(bundleExperimentStore)
                 .environmentObject(combinedExperimentStore)
+                .environmentObject(investigationStore)
         }
     }
 }
